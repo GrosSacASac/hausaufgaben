@@ -1,6 +1,5 @@
 use std::io;
 // use std::fs;
-use std::fmt;
 // use std::cmp::Ordering;
 // use rand::prelude::*;
 use super::cli_sub::*;
@@ -11,7 +10,7 @@ fn store_verbs () -> () {
     loop {
         
         println!("input verbs");
-        for i in 0..6 {
+        for _i in 0..6 {
             println!("input verb for x");
             
             let mut input = String::new();
@@ -24,7 +23,7 @@ fn store_verbs () -> () {
     }
 }
 
-pub const d: &str = "store verbs";
+pub const D: &str = "store verbs";
 // impl fmt::Display for store_verbs {
     //     fn fmt (self) -> fmt::Result {
         //         return "store verbs";
