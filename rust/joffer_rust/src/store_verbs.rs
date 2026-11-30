@@ -3,24 +3,43 @@ use std::io;
 // use std::cmp::Ordering;
 // use rand::prelude::*;
 use super::cli_sub::*;
+use super::write;
 
 
 
 fn store_verbs () -> () {
-    loop {
+    let j = 0;
+
+    let mut verbs_to_store = "".to_string();
+    let pronouns = [
+        "je/j'",
+        "tu",
+        "il/elle/on",
+        "nous",
+        "vous",
+        "ils/elles"
+    ];
+    println!("Verbe à l'infinitif:");
+    let mut infinitif = String::new();
+    io::stdin()
+        .read_line(&mut infinitif) 
+        .expect("Error reading input");
+    
+    verbs_to_store.push_str(&infinitif);
+
+    for i in 0..pronouns.len() {
+        // verbs_to_store.push_str("\n");
+        println!("{}", pronouns[i]);
         
-        println!("input verbs");
-        for _i in 0..6 {
-            println!("input verb for x");
-            
-            let mut input = String::new();
-            io::stdin()
+        let mut input = String::new();
+        io::stdin()
             .read_line(&mut input) 
             .expect("Error reading input");
-            
-        }
-        return;
+        verbs_to_store.push_str(&input);
+        
     }
+    write::writeToFile(verbs_to_store, format!("./verbs{}.txt", j));
+    return;
 }
 
 pub const D: &str = "store verbs";

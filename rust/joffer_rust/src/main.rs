@@ -4,6 +4,7 @@
 // use rand::prelude::*;
 mod store_verbs;
 mod cli_sub;
+mod write;
 
 fn main() {
     // let target = rand::rng().random_range(0..=8);;
