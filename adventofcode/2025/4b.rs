@@ -1,4 +1,4 @@
-// rustc ./4.rs -o ./4.exe && cat ./4input.txt | ./4.exe
+// rustc ./4b.rs -o ./b4.exe && cat ./4input.txt | ./b4.exe
 use std::fs;
 // use std::io::prelude::*;
 use std::io::{self, Read};
@@ -98,5 +98,4 @@ fn main () {
         
 
     println!("result a: {}", total);
-    // println!("result b: {}", totalb);
 }
