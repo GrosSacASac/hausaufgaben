@@ -11,3 +11,4 @@ adventofcode/2024/8.txt
 .rustc_info.json
 **/target/
 rust/joffer_rust/verbs0.txt
+adventofcode/node_modules/
