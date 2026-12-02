@@ -38,7 +38,7 @@ fn store_verbs () -> () {
         verbs_to_store.push_str(&input);
         
     }
-    write::writeToFile(verbs_to_store, format!("./verbs{}.txt", j));
+    write::write_to_file(verbs_to_store, format!("./verbs{}.txt", j));
     return;
 }
 
@@ -48,5 +48,8 @@ pub const D: &str = "store verbs";
         //         return "store verbs";
         //     }
         // }
-pub static store_verbss: cli_sub = cli_sub{p: store_verbs, name: "my name"};
+pub const STORE_VERBS: cli_sub = cli_sub{
+    p: store_verbs,
+    name: "enregister des verbes"
+};
 

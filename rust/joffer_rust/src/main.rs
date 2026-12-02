@@ -1,4 +1,4 @@
-// use std::io;
+use std::io;
 // use std::fs;
 // use std::cmp::Ordering;
 // use rand::prelude::*;
@@ -9,27 +9,36 @@ mod write;
 
 fn main() {
     // let target = rand::rng().random_range(0..=8);;
-    // let programs = [store_verbs::store_verbs];
+    let programs = [STORE_VERBS];
+    // (STORE_VERBS.p)();
     loop {
         
-        // println!("Choose a program (0 to {})", store_verbs);
-        println!("Choose a program (0 to {})", store_verbss.name);
-        (store_verbss.p)();
-        // println!("Choose a program (0 to {})", programs.len() -1);
-        // let mut input = String::new();
-        // io::stdin()
-        //     .read_line(&mut input) 
-        //     .expect("Error reading input");
+        println!("Choose a program (0 to {})", programs.len() -1);
+        for i in 0..programs.len() {
+            println!("[{}] {}", i, &programs[i].name);
+            
+        }
+
+        let mut input = String::new();
+        io::stdin()
+            .read_line(&mut input) 
+            .expect("Error reading input");
         
-        // let inputNumber: u32 = match input.trim().parse() {
-        //     Err(_) => {
-        //         println!("Error reading a number");
-        //         continue;
-        //     },
-        //     Ok(the_number) => {
-        //         the_number
-        //     }
-        // };
+        let inputNumber: usize = match input.trim().parse() {
+            Err(_) => {
+                println!("Error reading a number");
+                continue;
+            },
+            Ok(the_number) => {
+                the_number
+            }
+        };
+        if inputNumber >= programs.len() {
+            continue;
+        }
+        (programs[inputNumber].p)();
+
+
 
         // println!("input = {inputNumber}");
         // if inputNumber == 0 {
@@ -128,7 +137,7 @@ fn main() {
 //         }
 //         vec = nextVec;
 //         step += 1;
-//         writeToFile(strRepresentation, format!("./4step{}.txt", step));
+//         write_to_file(strRepresentation, format!("./4step{}.txt", step));
 //         strRepresentation = "".to_string();
 //     }
 
