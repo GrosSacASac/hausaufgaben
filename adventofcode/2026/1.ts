@@ -26,6 +26,7 @@ lines.forEach(line => {
 });
 
 const top = [];
+const bottom = [];
 for (let i = 0; i < numberOfId; i += 1) {
     let maxOccurence = 0;
     let maxId = ``;
@@ -37,12 +38,28 @@ for (let i = 0; i < numberOfId; i += 1) {
     });
     idOccurence.delete(maxId);
     top.push([maxId, maxOccurence]);
+    let minOccurence = Number.MAX_SAFE_INTEGER;
+    let minId = ``;
+    idOccurence.forEach((occurence, id) => {
+        if (occurence < minOccurence) {
+            minOccurence = occurence;
+            minId = id
+        }
+    });
+    idOccurence.delete(minId);
+    bottom.push([minId, minOccurence]);
 }
 
 let total = 1;
+let totalb = 1;
 top.forEach(([id, idOccurence]) => {
     // console.log(id, idOccurence);
     total *= Number(id);
 })
+bottom.forEach(([id, idOccurence]) => {
+    // console.log(id, idOccurence);
+    // totalb = Number(id) * totalb; // same
+    totalb *= Number(id);
+})
 console.timeEnd("Time");
-console.log(total);
+console.log({total, totalb});
