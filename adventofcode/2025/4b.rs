@@ -8,7 +8,7 @@ use std::io::{self, Read};
 // Once a roll of paper can be accessed by a forklift, it can be removed. Once a roll of paper is removed, the forklifts might be able to access more rolls of paper, which they might also be able to remove. How many total rolls of paper could the Elves remove if they keep repeating this process?
 
 
-fn writeToFile(contents: String, destination: String) -> std::io::Result<()> {
+fn write_to_file(contents: String, destination: String) -> std::io::Result<()> {
     fs::write(destination, contents)?;
     Ok(())
 }
@@ -91,7 +91,7 @@ fn main () {
         }
         vec = nextVec;
         step += 1;
-        writeToFile(strRepresentation, format!("./4step{}.txt", step));
+        write_to_file(strRepresentation, format!("./4step{}.txt", step));
         strRepresentation = "".to_string();
     }
 
