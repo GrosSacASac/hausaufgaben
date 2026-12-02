@@ -3,6 +3,7 @@
 // use std::cmp::Ordering;
 // use rand::prelude::*;
 mod store_verbs;
+use store_verbs::*;
 mod cli_sub;
 mod write;
 
@@ -12,8 +13,8 @@ fn main() {
     loop {
         
         // println!("Choose a program (0 to {})", store_verbs);
-        println!("Choose a program (0 to {})", store_verbs::store_verbss.name);
-        (store_verbs::store_verbss.p)();
+        println!("Choose a program (0 to {})", store_verbss.name);
+        (store_verbss.p)();
         // println!("Choose a program (0 to {})", programs.len() -1);
         // let mut input = String::new();
         // io::stdin()
