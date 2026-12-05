@@ -154,6 +154,7 @@ const reachableNumber = (commands) => {
     for (let step = 0; step < PRESSES; step += 1) {
         // creates subset to avoid
         // problem if we add to reachable while inside the forEach it might continue for ever
+        // todo compare with for of loop
         const temp: Set<number> = new Set()
         reachable.forEach(current => {
             commands.forEach(command => {
@@ -166,15 +167,42 @@ const reachableNumber = (commands) => {
     }
     return reachable;
 };
-const totalb = 0;
+
+
+const reachableNumberPart2 = (commands) => {
+    let reachable: Set<number> = new Set([0]);
+    let growth = true;
+    while (growth) {
+        const temp: Set<number> = new Set();
+        growth = false;
+        reachable.forEach(current => {
+            commands.forEach(command => {
+                const result = command(current);
+                if (!reachable.has(result) && result < 10000) {
+                    growth = true;
+                    temp.add(result);
+                }
+            });
+        });
+        reachable = reachable.union(temp);
+    }
+    return reachable;
+};
+let totalb = 0;
 const commands = getCommandsFromInput(input);
 const reachables = reachableNumber(commands);
+const reachablesPart2 = reachableNumberPart2(commands);
 
 for (const number of reachables) {
     total += number;
 }
 
+for (const number of reachablesPart2) {
+    totalb += number;
+}
+
 
 
 console.timeEnd("Time");
+// 37434388 too low
 console.log({total, totalb, });
