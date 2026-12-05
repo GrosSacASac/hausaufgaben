@@ -152,15 +152,11 @@ let total = 0;
 const reachableNumber = (commands) => {
     let reachable: Set<number> = new Set([0]);
     for (let step = 0; step < PRESSES; step += 1) {
-        // creates subset to avoid
-        // problem if we add to reachable while inside the forEach it might continue for ever
-        // todo compare with for of loop
-        const temp: Set<number> = new Set()
+        // creates subset to avoid growing the set while iterating on it
+        const temp: Set<number> = new Set();
         reachable.forEach(current => {
             commands.forEach(command => {
-                const result = command(current);
-                // reachable.add(result); // RangeError: Set maximum size exceeded
-                temp.add(result);
+                temp.add(command(current));
             });
         });
         reachable = reachable.union(temp);
@@ -204,5 +200,4 @@ for (const number of reachablesPart2) {
 
 
 console.timeEnd("Time");
-// 37434388 too low
 console.log({total, totalb, });
