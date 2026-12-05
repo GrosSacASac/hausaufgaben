@@ -39,8 +39,10 @@ const BACK_SPACE = (v: number):number => {
     return Number(String(v).slice(0, -1));
 };
 
-const getCommandsFromInput = (input) => {
+const getCommandsFromInput = (input: string) => {
     const commands = [BACK_SPACE, OCTAL]; // assume always in
+    input = input.replaceAll("[bksp]", "");
+    input = input.replaceAll("[oct]", "");
     const extractionMethods = [
         extractMultiplyCommandFromInput,
         extractDivisionCommandFromInput,
@@ -52,7 +54,7 @@ const getCommandsFromInput = (input) => {
         commands.push(...newCommands);
         input = newInput;
     });
-    console.log(input);
+    // console.log(input);
     return commands;
 };
 
@@ -114,8 +116,8 @@ const extractAppendCommandFromInput = (input: string) => {
         if (i === -1) {
             break;
         }
-        const numberString = collectNumbers(input, i+1)
-        const startExtract = i;
+        const numberString = collectNumbers(input, i);
+        const startExtract = i-1;
         const endExtract = i + 1 + numberString.length;
         input = `${input.slice(0, startExtract)}${input.slice(endExtract)}`;
         commands.push(APPEND.bind(undefined, Number(numberString)));
@@ -128,15 +130,16 @@ const extractReplaceCommandFromInput = (input) => {
     const commands = [];
     let found = true;
     while(found) {
-        let i = input.indexOf("->");
+        let i = input.search(/\d+->/);
         if (i === -1) {
             break;
         }
-        const numberString = collectNumbers(input, i+1)
+        const numberString = collectNumbers(input, i);
+        const secondNumberString = collectNumbers(input, i+2+numberString.length);
         const startExtract = i - 1;
-        const endExtract = i + 3 + numberString.length;
+        const endExtract = i + 3 + secondNumberString.length + numberString.length;
         input = `${input.slice(0, startExtract)}${input.slice(endExtract)}`;
-        commands.push(REPLACE.bind(undefined, Number(numberString)));
+        commands.push(REPLACE.bind(undefined, Number(numberString), Number(secondNumberString)));
     }
 
     return [commands, input];
@@ -147,31 +150,31 @@ const extractReplaceCommandFromInput = (input) => {
 let total = 0;
 
 const reachableNumber = (commands) => {
-    const reachable = new Set([0]);
-    commands.forEach(command => {
-        let current = 0;
-        current = command(current);
-        reachable.add(current);
-    });
+    let reachable: Set<number> = new Set([0]);
+    for (let step = 0; step < PRESSES; step += 1) {
+        // creates subset to avoid
+        // problem if we add to reachable while inside the forEach it might continue for ever
+        const temp: Set<number> = new Set()
+        reachable.forEach(current => {
+            commands.forEach(command => {
+                const result = command(current);
+                // reachable.add(result); // RangeError: Set maximum size exceeded
+                temp.add(result);
+            });
+        });
+        reachable = reachable.union(temp);
+    }
     return reachable;
 };
 const totalb = 0;
 const commands = getCommandsFromInput(input);
 const reachables = reachableNumber(commands);
 
+for (const number of reachables) {
+    total += number;
+}
 
 
 
 console.timeEnd("Time");
-console.log(reachables);
-console.log(commands);
-// console.log(commands[0](10));
-
-commands.forEach(command => {
-    let current = 10;
-    console.log(command);
-    current = command(current);
-    console.log(current);
-        
-});
 console.log({total, totalb, });
