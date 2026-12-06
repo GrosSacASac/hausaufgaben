@@ -118,14 +118,56 @@ const setCoordinate123 = () => {
     Object.assign(getOrCreateLight(3), {x:56, y:35})
 };
 
+const possibleCoordinates = (x, y, distance) => {
+    const possibilities = new Set();
+    [-1, 1].forEach(directionX => {
+        [-1, 1].forEach(directionY => {
+            for (let i = 0; i <= distance; i += 1) {
+                const destinationX = x + directionX * (distance - i);
+                const destinationY = y + directionY * i;
+                possibilities.add(`${destinationX},${destinationY}`);
+            }
+        });
+    });
+    return possibilities;
+};
+
 setCoordinate123();
 
-// const centerLight = getCenterLight(all);
-console.log(jumpsNeededToReachLight(getOrCreateLight(1),getOrCreateLight(2026), all));
-console.log(jumpsNeededToReachLight(getOrCreateLight(2),getOrCreateLight(2026), all));
-console.log(jumpsNeededToReachLight(getOrCreateLight(3),getOrCreateLight(2026), all));
+// const centerLight = getCenterLight(all); // part 1
+
+
+// console.log("======================");
+const distance1to2026 = jumpsNeededToReachLight(getOrCreateLight(1),getOrCreateLight(2026), all);
+// console.log(distance1to2026);
+const possibleCoordinates1to2026 = possibleCoordinates(
+    getOrCreateLight(1).x,
+    getOrCreateLight(1).y,
+    distance1to2026,
+);
+const distance2to2026 = jumpsNeededToReachLight(getOrCreateLight(2),getOrCreateLight(2026), all);
+// console.log(distance2to2026);
+const possibleCoordinates2to2026 = (possibleCoordinates(
+    getOrCreateLight(2).x,
+    getOrCreateLight(2).y,
+    distance2to2026,
+));
+const distance3to2026 = jumpsNeededToReachLight(getOrCreateLight(3),getOrCreateLight(2026), all);
+// console.log(distance3to2026);
+const possibleCoordinates3to2026 = (possibleCoordinates(
+    getOrCreateLight(3).x,
+    getOrCreateLight(3).y,
+    distance3to2026,
+));
+// console.log(possibleCoordinates1to2026);
+// console.log("======================");
+// console.log(possibleCoordinates2to2026);
+// console.log("======================");
+// console.log(possibleCoordinates3to2026);
+// console.log("======================");
+const solutionB = (possibleCoordinates3to2026.intersection(possibleCoordinates2to2026).intersection(possibleCoordinates1to2026));
+// 4 possibilities (45,36 is correct)
 console.timeEnd("Time");
-// console.log({total, totalb, });
-// console.log(all);
+console.log(solutionB);
 // console.log(jumpsNeededToIterateOverEveryLight(all[2], all));
 // console.log(centerLight);
