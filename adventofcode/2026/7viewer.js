@@ -1,4 +1,4 @@
-import {locateNext, instructions} from "./7.js";
+import {locateNext, instructions, locate} from "./7.js";
 const canvas = document.getElementById("c");
 const context = canvas.getContext("2d"); 
 const {width, height} = document.body.getBoundingClientRect();
@@ -15,6 +15,15 @@ const drawLineAngle = (x1, y1, distance, angle, r=40) => {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x1 + (distance *  Math.cos(angle)), y1 + (distance *  Math.sin(-angle)));
+    context.stroke();
+};
+
+const drawLine = (context, x1, y1, x2, y2, strokeStyle="#ff00fe") => {
+    context.lineWidth = 3;
+    context.strokeStyle = strokeStyle;
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
     context.stroke();
 };
 
@@ -50,21 +59,32 @@ const scaleDraw = () => {
     if (maxY - minY === 0) {
         scaleY = 0.4*canvas.height;
     }
-    Object.values(instructions).forEach(({x, y, mainId}) => {
-        if (x === undefined) {
+    Object.values(instructions).forEach((instruction) => {
+        const {x, y, mainId, between, betweenA} = instruction;
+        if (startDrawMore && x === undefined && between) {
+            const locationA = locate(betweenA);
+            if (locationA[0]) {
+
+                writeText(context, `f${mainId}`, 20, 20);
+                drawLine(context, 20, 20,
+                     0.1*canvas.width + scaleX * (locationA[0] - minX),
+                    0.1*canvas.height + scaleY * (locationA[1] - minY)
+                )
+            }
+            console.log(instruction);
             return;
         }
 
         dataDraw.push({
             x: 0.1*canvas.width + scaleX * (x - minX),
             y: 0.1*canvas.height + scaleY * (y - minY),
-            id: mainId, 
+            id: mainId,
         });
     });
 };
 
-
-const writeText = (context, text, x, y, c="#ffffff", font="24px sans") => {
+let startDrawMore = false;
+const writeText = (context, text, x, y, c="#ffffff", font="20px sans") => {
     context.font = font;
     context.fillStyle = c;
     context.fillText(text, x, y);
@@ -80,7 +100,23 @@ const drawState = () => {
     });
 };
 
-const loop = async function() {
+const loop2 = function() {
+    startDrawMore = true;
+    // const timeElapsed = Date.now() - startTime;
+    try {
+        const X = "X"
+        locateNext("SHOVEL", [], ((id, data)=> {
+            return undefined;
+        }));
+    } catch (e){
+        // console.error(e);
+    }
+    drawState();
+    // console.log(id, data.x, data.y);
+    // requestAnimationFrame(loop2);
+};
+let to = setTimeout(loop2, 5000);
+const loop = function() {
     drawState();
     // const timeElapsed = Date.now() - startTime;
     try {
