@@ -26,6 +26,30 @@ let target = "SHOVEL";
 
 
 const instructions = {};
+type Instruction = {
+        mainId?: string,
+        x?:number, y?:number,
+        between?: boolean,
+        betweenA?: string, betweenB?: string,
+        relativeTo?: string, relativeX?: number, relativeY?: number,
+    }
+const addInstruction = (id, instruction) => {
+    const toAdd: Instruction = Object.assign({
+        mainId: id,
+        x:undefined, y:undefined,
+        between: false,
+        betweenA: undefined, betweenB: undefined,
+        relativeTo: undefined, relativeX: undefined, relativeY: undefined,
+    }, instruction);
+
+    if (Object.hasOwn(instructions, id)) {
+        // console.info("mulitple possibilities for", mainId)
+        Object.assign(instructions[id], toAdd);
+    } else {
+        instructions[id] = toAdd;
+    }
+
+}
 input.split("\n").filter(Boolean).forEach(line => {
     const [mainId, ...rest] = line.split(" ");
     //rest can be array split by space
@@ -37,16 +61,8 @@ input.split("\n").filter(Boolean).forEach(line => {
 
     // 0  1     2    3
     // is +0,-0 from H
-    const instruction = {
-        mainId,
-        x:undefined, y:undefined,
-        between: false,
-        betweenA: undefined, betweenB: undefined,
-        relativeTo: undefined, relativeX: undefined, relativeY: undefined,
+    const instruction: Instruction = {
     };
-    if (Object.hasOwn(instructions, mainId)) {
-        console.info("mulitple possibilities for", mainId)
-    }
     if (rest.join(" ").startsWith("is at")) {
         let [x, y] = rest[2].split(",").map(Number);
         Object.assign(instruction, {x, y});
@@ -58,34 +74,51 @@ input.split("\n").filter(Boolean).forEach(line => {
         const [relativeX, relativeY] = rest[1].split(",").map(Number);
         Object.assign(instruction, {relativeX, relativeY});
         instruction.relativeTo = rest[3];
+        // reverse is also true;
+        const instructionRelative: Instruction = {
+            mainId:instruction.relativeTo,
+            relativeTo: instruction.mainId,
+            relativeX: -relativeX, relativeY: -relativeY,
+        };
+
+        addInstruction(instruction.relativeTo, instructionRelative);
     }
 
-    instructions[mainId] = instruction;
+    addInstruction(mainId, instruction);
 });
+
+
 
 const locate = (target) => {
     const instruction = instructions[target];
     if (!instruction) {
         console.warn("could not find", target);
-        return [-999999, -999999]
+        return [undefined, undefined];
     }
     if (instruction.x !== undefined) {
         return [instruction.x, instruction.y];
     }
     if (instruction.relativeTo !== undefined) {
         const [x, y] = locate(instruction.relativeTo);
-        instruction.x = instruction.relativeX + x;
-        instruction.y = instruction.relativeY + y;
-        return locate(target);
-    } else if (true) { // between
+        if (x !== undefined) {
+            instruction.x = instruction.relativeX + x;
+            instruction.y = instruction.relativeY + y;
+            return locate(target);
+        }
+    }
+    if (instruction.between) { // between
         const [x1, y1] = locate(instruction.betweenA);
         const [x2, y2] = locate(instruction.betweenB);
-        const x = (x1 + x2) / 2;
-        const y = (y1 + y2) / 2;
-        Object.assign(instruction, {x, y});
-        return locate(target);
+        if (x1 !== undefined && x2 !== undefined) {
+            const x = (x1 + x2) / 2;
+            const y = (y1 + y2) / 2;
+            Object.assign(instruction, {x, y});
+            return locate(target);
+        }
     }
-    return instruction;
+    console.warn("could not find adequate info for", target);
+    return [undefined, undefined];
+    // return instruction;
 };
 
 
@@ -98,9 +131,9 @@ const format = (location) => {
 };
 
 const shovelLocation = format(locate(target));
-const xLocation = format(locate("X"));
+// const xLocation = format(locate("X"));
 
 console.timeEnd("Time");
 console.log(shovelLocation);
-console.log(xLocation);
+// console.log(xLocation);
 // console.log(locate("B"));
