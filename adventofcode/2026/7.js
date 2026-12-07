@@ -1,10 +1,10 @@
-import fs from "node:fs";
-import url from "node:url";
-import path from "node:path";
+// import fs from "node:fs";
+// import url from "node:url";
+// import path from "node:path";
 
 
-const __filename = url.fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// const __filename = url.fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
 
 // let input = fs.readFileSync(`${__dirname}/7input.txt`, 'utf-8');
@@ -35,24 +35,22 @@ const __dirname = path.dirname(__filename);
 // A is +170,-160 from X
 // X is +99,-99 from SHOVEL
 // `;
-// hard input simplified
-// X A SHOVEL
-// SHOVEL is 5,5 from A 
-let input = `
-A is at 0,0
-A is between SHOVEL and X
-SHOVEL is 10,10 from X
-`;
-// // hard input simplified 2
+// hard input simplified ( X A SHOVEL  SHOVEL is 5,5 from A) 
 // let input = `
 // A is at 0,0
-// D is at 2,0
-// X is at 6,0
-
-// A is between B and X
-// D is between B and SHOVEL
-// X is between D and SHOVEL
+// A is between SHOVEL and X
+// SHOVEL is 10,10 from X
 // `;
+// // hard input simplified 2
+let input = `
+A is at 0,0
+D is at 2,0
+X is at 6,0 THIS LINE IS NOT NEEDED TO SOLVE
+
+A is between B and X
+D is between B and SHOVEL
+X is between D and SHOVEL
+`;
 console.time("Time");
 
 input = input.trim();
@@ -61,17 +59,17 @@ let target = "SHOVEL";
 
 
 const instructions = {};
-type relativeData = {otherId: string, relativeX?: number, relativeY?: number}
-type Instruction = {
-        mainId?: string,
-        x?:number, y?:number,
-        between?: boolean,
-        betweenA?: string, betweenB?: string,
-        after ?: string, vectorStart ?: string,
-        relativeTo?: Array<relativeData>,
-    }
+// type relativeData = {otherId: string, relativeX?: number, relativeY?: number}
+// type Instruction = {
+//         mainId?: string,
+//         x?:number, y?:number,
+//         between?: boolean,
+//         betweenA?: string, betweenB?: string,
+//         after ?: string, vectorStart ?: string,
+//         relativeTo?: Array<relativeData>,
+//     }
 const addInstruction = (id, instruction) => {
-    const toAdd: Instruction = Object.assign({}, instruction);
+    const toAdd/* : Instruction */ = Object.assign({}, instruction);
 
     if (Object.hasOwn(instructions, id)) {
         if (Object.hasOwn(instructions[id], "relativeTo") && Object.hasOwn(toAdd, "relativeTo")) {
@@ -96,7 +94,7 @@ input.split("\n").filter(Boolean).forEach(line => {
 
     // 0  1     2    3
     // is +0,-0 from H
-    const instruction: Instruction = {
+    const instruction/* : Instruction */ = {
         mainId,
     };
     if (rest.join(" ").startsWith("is at")) {
@@ -110,12 +108,12 @@ input.split("\n").filter(Boolean).forEach(line => {
         // then c is at a + Vector(ab)
         // and b is at a + Vector(ca)
         // and Vector(ab) is Negative Vector(ca)
-        const instructionRelativeA: Instruction = {
+        const instructionRelativeA/* : Instruction */ = {
             mainId: instruction.betweenA,
             after: mainId,
             vectorStart: instruction.betweenB,  
         };
-        const instructionRelativeB: Instruction = {
+        const instructionRelativeB/* : Instruction */ = {
             mainId: instruction.betweenB,
             after: mainId,
             vectorStart: instruction.betweenA,  
@@ -129,7 +127,7 @@ input.split("\n").filter(Boolean).forEach(line => {
         instruction.relativeTo = [relativeToData];
         // reverse is also true;
         const relativeToDataReverse = {otherId: mainId, relativeX: -relativeX, relativeY: -relativeY};
-        const instructionRelative: Instruction = {
+        const instructionRelative/* : Instruction */ = {
             mainId: rest[3],
             relativeTo: [relativeToDataReverse],
         };
@@ -191,6 +189,57 @@ const locate = (target, visited=[]) => {
     // return instruction;
 };
 
+export {locateNext, instructions};
+const locateNext = (target, visited=[], progressCallback) => {
+    const instruction = instructions[target];
+    if (!instruction) {
+        console.warn("could not find", target);
+        return [undefined, undefined];
+    }
+    if (instruction.x !== undefined) {
+        return [instruction.x, instruction.y];
+    }
+    if (instruction.relativeTo !== undefined) {
+        for (let i = 0; i < instruction.relativeTo.length; i+=1) {
+            const relativeData = instruction.relativeTo[i];
+            const {otherId, relativeX, relativeY} = relativeData;
+            if (!visited.includes(otherId)) {
+                const [x, y] = locateNext(otherId, visited.concat(target), progressCallback);
+                if (x !== undefined) {
+                    instruction.x = relativeX + x;
+                    instruction.y = relativeY + y;
+                    return progressCallback(target, instruction);
+                }
+            }
+        }
+    }
+    if (instruction.between && !visited.includes(instruction.betweenA) && !visited.includes(instruction.betweenB)) { // between
+        const [x1, y1] = locateNext(instruction.betweenA, visited.concat(target), progressCallback);
+        const [x2, y2] = locateNext(instruction.betweenB, visited.concat(target), progressCallback);
+        if (x1 !== undefined && x2 !== undefined) {
+            const x = (x1 + x2) / 2;
+            const y = (y1 + y2) / 2;
+            Object.assign(instruction, {x, y});
+            return progressCallback(target, instruction);
+        }
+    }
+    if (instruction.after && !visited.includes(instruction.vectorStart) && !visited.includes(instruction.after)) {
+        const [x1, y1] = locateNext(instruction.vectorStart, visited.concat(target), progressCallback);
+        const [x2, y2] = locateNext(instruction.after, visited.concat(target), progressCallback);
+        if (x1 !== undefined && x2 !== undefined) {
+            const x = x2 + x2 - x1;
+            const y = y2 + y2 - y1;
+            Object.assign(instruction, {x, y});
+
+            return progressCallback(target, instruction);
+        }
+
+    }
+    console.warn("could not find adequate info for", target);
+    return [undefined, undefined];
+    // return instruction;
+};
+
 
 const format = (location) => {
     const [x, y] = location;
@@ -200,14 +249,14 @@ const format = (location) => {
     return location;
 };
 
-const shovelLocation = format(locate(target));
-const xLocation = format(locate("X"));
+// const shovelLocation = format(locate(target));
+// const xLocation = format(locate("X"));
 
-console.timeEnd("Time");
-console.log(target);
-console.log("============");
-console.log(shovelLocation);
-console.log("X");
-console.log("============");
-console.log(xLocation);
+// console.timeEnd("Time");
+// console.log(target);
+// console.log("============");
+// console.log(shovelLocation);
+// console.log("X");
+// console.log("============");
+// console.log(xLocation);
 // console.log(instructions);
