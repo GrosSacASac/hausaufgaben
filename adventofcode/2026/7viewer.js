@@ -115,6 +115,7 @@ const loop2 = function() {
     // console.log(id, data.x, data.y);
     // requestAnimationFrame(loop2);
 };
+window.l = loop2;
 let to = setTimeout(loop2, 5000);
 const loop = function() {
     drawState();
@@ -122,6 +123,9 @@ const loop = function() {
     try {
         const X = "X"
         locateNext("SHOVEL", [], ((id, data)=> {
+            if (startDrawMore) {
+                return;
+            }
             drawState();
             // console.log(id, data.x, data.y);
             requestAnimationFrame(loop);
