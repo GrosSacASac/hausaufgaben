@@ -1,9 +1,9 @@
-// const part2 = 100_000_000_000_000;// 100 T
-const part2 = 0;
+const part2 = 100_000_000_000_000;// 100 T
+// const part2 = 0;
 // const seed = "hwsvcdtg";
 // const start = 1510+part2;
 // const passLen = 16;
-const seed = "abcde"
+const seed = "abcde";
 const start = 60+part2;
 const passLen = 8;
 
