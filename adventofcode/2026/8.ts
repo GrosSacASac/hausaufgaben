@@ -6,6 +6,11 @@ const passLen = 16;
 // const start = 60;
 // const passLen = 8;
 
+// abcdea
+// abcdeacb
+// abcdeacbedc
+// abcdeacbedccaed
+
 let step = 1;
 const doStep = (previous=seed) => {
     // console.log(previous);
