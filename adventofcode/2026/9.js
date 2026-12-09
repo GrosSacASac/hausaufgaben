@@ -47,10 +47,21 @@ const getSafe = (x, y, maze) => {
     return maze[y][x];
 };
 const fillGap = (c, x, y, maze) => {
-    if (c === damaged) {
-        return "+"
+    if (c !== damaged) {
+        return c;
     }
-    return c;
+    let potential = undefined;
+    Object.entries(traces).forEach(([symbol, openings]) => {
+        if (openings.every(([plusX, plusY]) => {
+            const adjacent = getSafe(x + plusX, y + plusY, maze);
+            if (adjacent === damaged) {// todothere are more possiblites
+                return true;
+            }
+        })) {
+            potential = symbol
+        }
+    });
+    return potential || "?";
 };
 
 
