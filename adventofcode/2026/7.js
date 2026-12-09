@@ -1118,5 +1118,5 @@ console.log(parallelograms);
 parallelograms.forEach(useParallelogramToLocate);
 console.log("-----------");
 
-console.log(format(locate("X")))
+console.log(format(locate("X"))) // solution 11968,14206
 console.log(instructions);
