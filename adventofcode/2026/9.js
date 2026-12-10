@@ -7,6 +7,10 @@ const __filename = url.fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const input = fs.readFileSync(`${__dirname}/9input.txt`, 'utf-8');
+const maze = `
+....
+.-..
+`;
 // const maze = `
 // ...#..
 // ......
@@ -35,7 +39,7 @@ const input = fs.readFileSync(`${__dirname}/9input.txt`, 'utf-8');
 // ..||..-.-.
 // ..........`;
 
-const maze = input;
+// const maze = input;
 const obstruct = "#";
 const damaged = ".";
 const traces = {
@@ -170,7 +174,7 @@ openCosts.forEach((info) => {
 });
 
 // console.log(initialMaze2D);
-// console.log(newMaze);
+console.log(newMaze);
 // console.log(printTime("J", 2, 25))
 console.log(total); // 8032178477
 
