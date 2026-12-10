@@ -1,15 +1,23 @@
 import { getSafe2dArray, mapOver2dArray } from "./utils.js";
+import fs from "node:fs";
+import url from "node:url";
+import path from "node:path";
 
 
-const input = `
-###################
-#%#...#%....#@....#
-#.#.#.#.###.#.#####
-#...#.#.#.#.#.#...#
-#.#####.#.#.#.#.#.#
-#....S#...#S#...#S#
-###################
-`;
+const __filename = url.fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const input = fs.readFileSync(`${__dirname}/10input.txt`, 'utf-8');
+
+// const input = `
+// ###################
+// #@#...#@....#@....#
+// #.#.#.#.###.#.#####
+// #...#.#.#.#.#.#...#
+// #.#####.#.#.#.#.#.#
+// #....S#...#S#...#S#
+// ###################
+
 // #########################
 // #@..#.#@....#@..#.#@....#
 // #.###.#.#####.#.#.#####.#
@@ -29,7 +37,7 @@ const input = `
 // #########################`;
 const robot = "@";
 const shelter = "S";
-const path = ".";
+const free = ".";
 const crystal = "#";
 
 const regions = input.split("\n\n");
@@ -55,7 +63,7 @@ const possibleMoves = [
     [+1, 0],
     [-1, 0],
     [0, +1],
-    [0, -0],
+    [0, -1],
 ];
 
 const rawDistance = (x,y, x2, y2) => {
@@ -67,11 +75,13 @@ const stepsFromAToB = (x,y, x2, y2, twoDArray, steps = 0, visited = new Set()) =
     if (x === x2 && y === y2) {
         return steps;
     }
+    visited.add(`${x},${y}`);
+    // todo sort possibleMoves by closest rawDistance ?
     return Math.min(...possibleMoves.filter(([deltaX, deltaY]) => {
         return getSafe2dArray(x+deltaX, y+deltaY, twoDArray, crystal) !== crystal &&
         !visited.has(`${x+deltaX},${y+deltaY}`);
     }).map(([deltaX, deltaY]) => {
-        visited.add(`${x+deltaX},${y+deltaY}`);
+        // visited.add(`${x+deltaX},${y+deltaY}`);
         return stepsFromAToB(x+deltaX, y+deltaY, x2, y2, twoDArray, steps +1, visited);
     }), Number.MAX_SAFE_INTEGER);
 };
@@ -96,7 +106,7 @@ regions.forEach(region => {
             shelters,
             regionAs2D,
         );
-        console.log(startingPosition, stepsRequired)
+        // console.log(startingPosition, stepsRequired)
         total += stepsRequired;
     });
     result *= total;
