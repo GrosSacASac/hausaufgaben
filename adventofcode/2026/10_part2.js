@@ -109,8 +109,8 @@ const stepsFromAToB = (x,y, x2, y2, twoDArray, steps = 0, visited = new Set(), m
             returnSteps = steps;
             returnNumber = number;
         }
-    })
-    return [returnSteps, returnNumber]
+    });
+    return [returnSteps, returnNumber];
 };
 
 const stepsRequiredToReachTarget = (startingPosition, possibleTargets, twoDArray) => {
@@ -121,16 +121,43 @@ const stepsRequiredToReachTarget = (startingPosition, possibleTargets, twoDArray
         // with steps we know the moves made as well as the possible static moves at each step
         // for example #S
         // S can move left it is a static move it does not slow down S it stays where it is
-        steps.map(({move, staticMoves}) => {
-            staticMoves.map(staticMove => {
-                console.log("\t",possibleMoves[staticMove]);
-            });
-            console.log(possibleMoves[move])
-        });
-        return number;
+        // steps.map(({move, staticMoves}) => {
+        //     staticMoves.map(staticMove => {
+        //         console.log("\t",possibleMoves[staticMove]);
+        //     });
+        //     console.log(possibleMoves[move])
+        // });
+        return [steps, number];
     });
-    return Math.min(...stepsForEachTarget);
+
+    let returnNumber = Number.MAX_SAFE_INTEGER;
+    let returnSteps;
+    stepsForEachTarget.forEach(([steps, number]) => {
+        if (number < returnNumber) {
+            returnSteps = steps;
+            returnNumber = number;
+        }
+    });
+    return [returnSteps, returnNumber];
 };
+
+const solveMovements = (movements) => {
+    let steps = 0;
+    const indexes = [];
+    movements.forEach(a => {
+        indexes.push(0);
+    });
+    while (!indexes.every((index, i) => {
+        return index === movements[i][1];
+    })) {
+        let nextMove = movements[0][0][indexes[0]].move;
+        let couldDo = movements[0][0][indexes[0]].staticMoves;
+        console.log(nextMove, couldDo);
+        indexes[0]+=1;
+        steps+=1
+    }
+    return steps;
+}
 
 let result = 1;
 regions.forEach(region => {
@@ -138,15 +165,15 @@ regions.forEach(region => {
     const regionAs2D = parseRegion(region);
     const startingPositions = findPositions(regionAs2D, robot);
     const shelters = findPositions(regionAs2D, shelter);
-    startingPositions.forEach(startingPosition => {
-        const stepsRequired = stepsRequiredToReachTarget(
+    const toSolve = startingPositions.map(startingPosition => {
+        return stepsRequiredToReachTarget(
             startingPosition,
             shelters,
             regionAs2D,
         );
         // console.log(startingPosition, stepsRequired)
-        total += stepsRequired;
     });
+    total += solveMovements(toSolve);
     result *= total;
 });
 
