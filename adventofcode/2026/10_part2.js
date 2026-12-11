@@ -199,10 +199,12 @@ const solveMovements = (movements) => {
         if (foundDoableMovement) {
             continue;
         }
-        console.log("found no doable movement:\n")
-        movements.every((movement, i) => {
-            console.log(movement[0][indexes[i]].move);
-            console.log("\t", movement[0][indexes[i]].staticMoves);
+        console.log("found no doable movement:\n");
+
+        movements.forEach((movement, i) => {
+            console.log(`---robot ${i} ---`);
+            console.log("next move", movement[0][indexes[i]].move);
+            console.log("\t moves that don't change anything", movement[0][indexes[i]].staticMoves);
         });
         return Infinity;
     }
@@ -227,5 +229,10 @@ regions.forEach(region => {
     result *= total;
 });
 
+// what it does now
 // find shortest path similar to part 1
+// move robots selecting the move if they have the same next move in common
+// or if the move is in the possible moves of the robot that don't actually move the robot
+// todo allow for a set of moves that also don't move the robot absolute position
+// (now we can't see past the next 1 move)
 console.log(result);
