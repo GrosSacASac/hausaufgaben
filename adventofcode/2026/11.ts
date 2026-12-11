@@ -97,6 +97,17 @@ const part2Naive = (target=2026, instructions) => {
     return hits;
 };
 
+
+/* try solve py running instruction backwards
+acc + 50 = 2026
+solved by acc=2026-50=1976
+50 - acc = 2026
+solved by acc=-(2026-50)
+
+acc + 50 = 2026 if acc < 2000
+solved by 1976 (see above) and 2026
+*/
+
 const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
     let hits = 0;
     instructions.reverse();
@@ -110,34 +121,33 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
             compareWith,
         } = instruction;
 
+        const tempCopy = initialValueRanges.slice();
         initialValueRanges = initialValueRanges.map(initialValue => {
-
-            if (condition) {
-                let conditionFailed;
-                if (bigger) {
-                    conditionFailed = !(initialValue < compareWith);
-                } else {
-                    conditionFailed = !(initialValue > compareWith);
-                }
-                if (conditionFailed) {
-                    return Infinity;
-                }
-            }
             return accMultiplier * (initialValue - added);
         }).filter(x => {
             return x !== Infinity;
         });
 
-
+        if (condition) {
+            if (bigger) {
+                initialValueRanges.push(...tempCopy.filter(initialValue => {
+                    return !(initialValue > compareWith);
+                }));
+            } else {
+                initialValueRanges.push(...tempCopy.filter(initialValue => {
+                    return !(initialValue < compareWith);
+                }));
+            }            
+        }
         hits+=1; //todo
         // console.log(instruction)
     });
 
-    console.log("confirm ?")
+    console.log("confirm ?");
     initialValueRanges.forEach(initialValue => {
         const reordered = instructions.reverse();
         // console.log(2026 === runInstructions(initialValue, reordered));
-        console.log(runInstructions(initialValue, reordered));
+        console.log(initialValue," ==> %%% ===>", runInstructions(initialValue, reordered));
     });
     // return initialValueRanges.length;//todo
 };
@@ -148,10 +158,19 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
 // part2Reverse(2026, [instructions[1]]); // reverse negative
 // part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
 // part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
-part2Reverse(2026, [{
-  accMultiplier: 1,
-  added: 100,
-  condition: true,
-  bigger: true,
-  compareWith: 2200
-}]); // conditional
+part2Reverse(2026, [
+    // {
+    //   accMultiplier: 1,
+    //   added: 50,
+    //   condition: false,
+    //   bigger: false,
+    //   compareWith: 2000,
+    // },
+    {
+    accMultiplier: 1,
+    added: 50,
+    condition: true,
+    bigger: false,
+    compareWith: 2000,
+    },
+]); // conditional
