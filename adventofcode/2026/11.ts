@@ -25,8 +25,14 @@ acc = 4769 - acc if acc < 2385
 acc = acc + -359
 `;
 
-
-const instructions = software.trim().split("\n").filter(Boolean).map(line => {
+type Instruction = {
+    accMultiplier,
+    added,
+    condition,
+    bigger,
+    compareWith,
+}
+const instructions:Array<Instruction> = software.trim().split("\n").filter(Boolean).map(line => {
     const tokens = line.replace("acc = ", "").split(" ");
     let added;
     let accMultiplier = 1
@@ -54,7 +60,7 @@ const instructions = software.trim().split("\n").filter(Boolean).map(line => {
     };
 });
 
-const runInstructions = (initialValue=2026) => {
+const runInstructions = (initialValue=2026, instructions) => {
     let value = initialValue;
     instructions.forEach(instruction => {
         const {
@@ -83,13 +89,69 @@ const runInstructions = (initialValue=2026) => {
     });
     return value;
 };
-const part2Naive = (target=2026) => {
+const part2Naive = (target=2026, instructions) => {
     let hits = 0;
     for (let i = -(10**4); i < 10**4; i += 1) {
-        hits += Number(runInstructions(i) === target);
+        hits += Number(runInstructions(i, instructions) === target);
     }
-    return hits
+    return hits;
 };
 
-console.log(runInstructions()); // part 1
-console.log(part2Naive());
+const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
+    let hits = 0;
+    instructions.reverse();
+    let initialValueRanges = [target];
+    instructions.forEach(instruction => {
+        const {
+            accMultiplier,
+            added,
+            condition,
+            bigger,
+            compareWith,
+        } = instruction;
+
+        initialValueRanges = initialValueRanges.map(initialValue => {
+
+            if (condition) {
+                let conditionFailed;
+                if (bigger) {
+                    conditionFailed = !(initialValue < compareWith);
+                } else {
+                    conditionFailed = !(initialValue > compareWith);
+                }
+                if (conditionFailed) {
+                    return Infinity;
+                }
+            }
+            return accMultiplier * (initialValue - added);
+        }).filter(x => {
+            return x !== Infinity;
+        });
+
+
+        hits+=1; //todo
+        // console.log(instruction)
+    });
+
+    console.log("confirm ?")
+    initialValueRanges.forEach(initialValue => {
+        const reordered = instructions.reverse();
+        // console.log(2026 === runInstructions(initialValue, reordered));
+        console.log(runInstructions(initialValue, reordered));
+    });
+    // return initialValueRanges.length;//todo
+};
+
+// console.log(runInstructions(2026, instructions)); // part 1
+// console.log(part2Naive(2026, instructions));
+// part2Reverse(2026, [instructions[3]]); // reverse positive
+// part2Reverse(2026, [instructions[1]]); // reverse negative
+// part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
+// part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
+part2Reverse(2026, [{
+  accMultiplier: 1,
+  added: 100,
+  condition: true,
+  bigger: true,
+  compareWith: 2200
+}]); // conditional
