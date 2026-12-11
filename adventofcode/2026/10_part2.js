@@ -9,14 +9,22 @@ const __dirname = path.dirname(__filename);
 
 // const input = fs.readFileSync(`${__dirname}/10input.txt`, 'utf-8');
 
+// simplest example of working
+// const input = `
+// ########
+// #@##@..#
+// #..#.#.#
+// #.S###S#
+// ########
+// `;
+// simplest example non working
 const input = `
-// #############
-// #@#...#@....#
-// #.#.#.#.###.#
-// #...#.#.#.#.#
-// #.#####.#.#.#
-// #....S#...#S#
-// #############`;
+###########
+@...#@#...#
+###.#.#.#.#
+###S#...#S#
+###########
+`;
 // const input = `
 // ###################
 // #@#...#@....#@....#
