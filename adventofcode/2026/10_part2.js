@@ -10,13 +10,13 @@ const __dirname = path.dirname(__filename);
 // const input = fs.readFileSync(`${__dirname}/10input.txt`, 'utf-8');
 
 const input = `
-#######
-#@#...#
-#.#.#.#
-#...#.#
-#.#####
-#....S#
-#######`;
+// #############
+// #@#...#@....#
+// #.#.#.#.###.#
+// #...#.#.#.#.#
+// #.#####.#.#.#
+// #....S#...#S#
+// #############`;
 // const input = `
 // ###################
 // #@#...#@....#@....#
@@ -81,7 +81,14 @@ const rawDistance = (x,y, x2, y2) => {
 
 const stepsFromAToB = (x,y, x2, y2, twoDArray, steps = 0, visited = new Set(), moves = []) => {
     if (x === x2 && y === y2) {
-        return [moves, steps];
+        const staticMoves = [];
+        possibleMoves.forEach(([deltaX, deltaY], i) => {
+            if (getSafe2dArray(x+deltaX, y+deltaY, twoDArray, crystal) === crystal) {
+                staticMoves.push(i)
+            };
+        });
+        
+        return [moves.concat({move:"NO-MOVE", staticMoves}), steps];
     }
     visited.add(`${x},${y}`);
     // todo sort possibleMoves by closest rawDistance ?
@@ -143,18 +150,61 @@ const stepsRequiredToReachTarget = (startingPosition, possibleTargets, twoDArray
 
 const solveMovements = (movements) => {
     let steps = 0;
-    const indexes = [];
+    let indexes = [];
     movements.forEach(a => {
         indexes.push(0);
     });
     while (!indexes.every((index, i) => {
         return index === movements[i][1];
     })) {
-        let nextMove = movements[0][0][indexes[0]].move;
-        let couldDo = movements[0][0][indexes[0]].staticMoves;
-        console.log(nextMove, couldDo);
-        indexes[0]+=1;
-        steps+=1
+        // is there a common move between all Robots
+        const iOfUnfinished = indexes.findIndex((index, i) => {
+            return index !== movements[i][1];
+        });
+        let nextMove0 = movements[iOfUnfinished][0][indexes[iOfUnfinished]].move;
+        const isCommonMove = movements.every((movement, i) => {
+            return movement[0][indexes[i]].move === nextMove0;
+        });
+        if (isCommonMove) {
+            indexes = indexes.map(index => {
+                return index + 1;
+            });
+            steps += 1;
+            console.log("moving", possibleMoves[nextMove0]);
+            continue;
+        }
+        let foundDoableMovement = false;
+        for (let j=0; j < indexes.length; j += 1) {
+            const nextMoveForRobotJ = movements[j][0][indexes[j]].move;
+            const isDoableMove = movements.every((movement, i) => {
+                return i === j ||
+                movement[0][indexes[i]].move === nextMoveForRobotJ ||
+                movement[0][indexes[i]].staticMoves.includes(nextMoveForRobotJ);
+            });
+            if (isDoableMove) {
+                movements.forEach((movement, i) => {
+                    if (
+                        i === j ||
+                        movement[0][indexes[i]].move === nextMoveForRobotJ
+                    ) {
+                        indexes[i] += 1;
+                    };
+                });
+                steps += 1;
+                console.log("moving", possibleMoves[nextMoveForRobotJ]);
+                foundDoableMovement = true;
+                break
+            }
+        }
+        if (foundDoableMovement) {
+            continue;
+        }
+        console.log("found no doable movement:\n")
+        movements.every((movement, i) => {
+            console.log(movement[0][indexes[i]].move);
+            console.log("\t", movement[0][indexes[i]].staticMoves);
+        });
+        return Infinity;
     }
     return steps;
 }
