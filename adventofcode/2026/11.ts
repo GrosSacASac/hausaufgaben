@@ -142,13 +142,16 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
             }
             if (added !== 0) {
                 let potentitalPreviousValue = accMultiplier * (x - added);
-                // if (bigger  && x > compareWith && x >= potentitalPreviousValue) {
-                //     return false;
-                // }
+                if (bigger && potentitalPreviousValue <= compareWith) {
+                    return initialValueRanges.delete(x);
+                }
                 if (bigger  && x >= potentitalPreviousValue  && potentitalPreviousValue <= compareWith) {
                     return initialValueRanges.delete(x);
                 }
                 if (!bigger && x <= potentitalPreviousValue  && potentitalPreviousValue >= compareWith) {
+                    return initialValueRanges.delete(x);
+                }
+                if (!bigger && potentitalPreviousValue >= compareWith) {
                     return initialValueRanges.delete(x);
                 }
                 // if (!bigger && x < compareWith && x <= potentitalPreviousValue) {
@@ -156,7 +159,7 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
                 // }
             }
         });
-        const temp = new Set();
+        const temp:Set<number> = new Set();
         initialValueRanges.forEach(initialValue => {
             temp.add(accMultiplier * (initialValue - added));
         });
@@ -177,26 +180,22 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
                 });
             }     
         }
-        console.log(Array.from(initialValueRanges));
-        if (i - instructions.length < -16) {
-            throw Error("")
-        }
+        // console.log(Array.from(initialValueRanges));
+        // if (i - instructions.length < -16) {
+        //     throw Error("")
+        // }
     };
 
     console.log("confirm reaching ?", target);
-    const reordered = instructions.reverse();
-    initialValueRanges.sort((a, b) => {
+    Array.from(initialValueRanges).sort((a, b) => {
         return a - b;
-    });
-    
-    
-    unique.forEach(initialValue => {
+    }).forEach(initialValue => {
         // console.log(2026 === runInstructions(initialValue, reordered));
-        console.log(initialValue," ==> %%% ===>", runInstructions(initialValue, reordered));
-        hits -= Number(!Object.is(target,runInstructions(initialValue, reordered)));
+        console.log(initialValue," ==> %%% ===>", runInstructions(initialValue, instructions));
+        hits -= Number(!Object.is(target,runInstructions(initialValue, instructions)));
     });
     console.log("wrongs", Math.abs(-hits));
-    return unique.size + hits;
+    return initialValueRanges.size + hits;
 };
 
 // console.log(runInstructions(2026, instructions)); // part 1
