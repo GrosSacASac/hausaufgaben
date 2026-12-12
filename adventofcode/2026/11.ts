@@ -9,21 +9,21 @@ const __dirname = path.dirname(__filename);
 
 const input = fs.readFileSync(`${__dirname}/11input.txt`, 'utf-8');
 
-// const software = input;
-const software = `
-acc = acc + 48 if acc < 460
-acc = 1538 - acc
-acc = 2109 - acc if acc > 1055
-acc = acc + 513
-acc = acc + -8 if acc > 1554
-acc = 3937 - acc
-acc = 4773 - acc if acc > 2385
-acc = acc + 1 if acc > 2380
-acc = 4765 - acc if acc < 2382
-acc = acc + -1 if acc < 2384
-acc = 4769 - acc if acc < 2385
-acc = acc + -359
-`;
+const software = input;
+// const software = `
+// acc = acc + 48 if acc < 460
+// acc = 1538 - acc
+// acc = 2109 - acc if acc > 1055
+// acc = acc + 513
+// acc = acc + -8 if acc > 1554
+// acc = 3937 - acc
+// acc = 4773 - acc if acc > 2385
+// acc = acc + 1 if acc > 2380
+// acc = 4765 - acc if acc < 2382
+// acc = acc + -1 if acc < 2384
+// acc = 4769 - acc if acc < 2385
+// acc = acc + -359
+// `;
 
 type Instruction = {
     accMultiplier,
@@ -106,13 +106,27 @@ solved by acc=-(2026-50)
 
 acc + 50 = 2026 if acc < 2000
 solved by 1976 (see above) and 2026
+
+acc + 50 = 2026 if acc > 2000
+not solvable. if acc is above 2000 then + 50 will also make it above 2050 which is not 2026
+if not > 2000 then it not change , which means it is not 2026
+does this ever happen in input ?
+
+acc + 50 = 2026 if acc > 2050
+solved by 2026
+not solvable 
+if 
+acc + 50 = 2051 if acc > 2050
+acc - 50 = 2049 if acc < 2050
+
 */
 
 const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
     let hits = 0;
-    instructions.reverse();
-    let initialValueRanges = [target];
-    instructions.forEach(instruction => {
+    
+    let initialValueRanges = new Set([target]);
+    for (let i = instructions.length - 1; i >= 0; i -= 1) {
+        const instruction = instructions[i];
         const {
             accMultiplier,
             added,
@@ -121,56 +135,119 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
             compareWith,
         } = instruction;
 
-        const tempCopy = initialValueRanges.slice();
-        initialValueRanges = initialValueRanges.map(initialValue => {
-            return accMultiplier * (initialValue - added);
-        }).filter(x => {
-            return x !== Infinity;
+        const tempCopy = new Set(initialValueRanges);
+        initialValueRanges.forEach(x => {
+            if (!condition) {
+                return;
+            }
+            if (added !== 0) {
+                let potentitalPreviousValue = accMultiplier * (x - added);
+                // if (bigger  && x > compareWith && x >= potentitalPreviousValue) {
+                //     return false;
+                // }
+                if (bigger  && x >= potentitalPreviousValue  && potentitalPreviousValue <= compareWith) {
+                    return initialValueRanges.delete(x);
+                }
+                if (!bigger && x <= potentitalPreviousValue  && potentitalPreviousValue >= compareWith) {
+                    return initialValueRanges.delete(x);
+                }
+                // if (!bigger && x < compareWith && x <= potentitalPreviousValue) {
+                //     return false;
+                // }
+            }
         });
+        const temp = new Set();
+        initialValueRanges.forEach(initialValue => {
+            temp.add(accMultiplier * (initialValue - added));
+        });
+        initialValueRanges = temp;
 
         if (condition) {
             if (bigger) {
-                initialValueRanges.push(...tempCopy.filter(initialValue => {
-                    return !(initialValue > compareWith);
-                }));
+                tempCopy.forEach(initialValue => {
+                    if (initialValue <= compareWith) {
+                        initialValueRanges.add(initialValue);
+                    };
+                });
             } else {
-                initialValueRanges.push(...tempCopy.filter(initialValue => {
-                    return !(initialValue < compareWith);
-                }));
-            }            
+                tempCopy.forEach(initialValue => {
+                    if (initialValue >= compareWith) {
+                        initialValueRanges.add(initialValue);
+                    };
+                });
+            }     
         }
-        hits+=1; //todo
-        // console.log(instruction)
-    });
+        console.log(Array.from(initialValueRanges));
+        if (i - instructions.length < -16) {
+            throw Error("")
+        }
+    };
 
-    console.log("confirm ?");
-    initialValueRanges.forEach(initialValue => {
-        const reordered = instructions.reverse();
+    console.log("confirm reaching ?", target);
+    const reordered = instructions.reverse();
+    initialValueRanges.sort((a, b) => {
+        return a - b;
+    });
+    
+    
+    unique.forEach(initialValue => {
         // console.log(2026 === runInstructions(initialValue, reordered));
         console.log(initialValue," ==> %%% ===>", runInstructions(initialValue, reordered));
+        hits -= Number(!Object.is(target,runInstructions(initialValue, reordered)));
     });
-    // return initialValueRanges.length;//todo
+    console.log("wrongs", Math.abs(-hits));
+    return unique.size + hits;
 };
 
 // console.log(runInstructions(2026, instructions)); // part 1
 // console.log(part2Naive(2026, instructions));
+const possibilities = part2Reverse(2026, instructions);
+console.log(possibilities);
 // part2Reverse(2026, [instructions[3]]); // reverse positive
 // part2Reverse(2026, [instructions[1]]); // reverse negative
 // part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
 // part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
-part2Reverse(2026, [
+
+ console.log("=====");
+console.log(part2Reverse(0, 
+[
     // {
-    //   accMultiplier: 1,
-    //   added: 50,
-    //   condition: false,
-    //   bigger: false,
-    //   compareWith: 2000,
+    //     accMultiplier: 1,
+    //     added: 1,
+    //     condition: false,
+    //     bigger: true,
+    //     compareWith: 0,
+    // },
+    // {
+    //     accMultiplier: 1,
+    //     added: 1,
+    //     condition: false,
+    //     bigger: true,
+    //     compareWith: 0,
+    // },
+    // {
+    //     accMultiplier: 1,
+    //     added: 1,
+    //     condition: false,
+    //     bigger: true,
+    //     compareWith: 0,
     // },
     {
-    accMultiplier: 1,
-    added: 50,
-    condition: true,
-    bigger: false,
-    compareWith: 2000,
+        accMultiplier: 1,
+        added: 10,
+        condition: true,
+        bigger: true,
+        compareWith: 10,
     },
-]); // conditional
+]
+));
+// console.log(
+// runInstructions(-1, [
+//         {
+//         accMultiplier: 1,
+//         added: 1,
+//         condition: false,
+//         bigger: true,
+//         compareWith: 0,
+//     }
+//     ]))
