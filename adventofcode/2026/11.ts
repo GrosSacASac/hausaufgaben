@@ -198,45 +198,117 @@ const part2Reverse = (target=2026, instructions: Array<Instruction>) => {
     return initialValueRanges.size + hits;
 };
 
+
+const part2ReverseSingle = (target=2026, instructions: Array<Instruction>) => {
+    const branchedOut = new Set();
+    const finalSolutions = new Set();
+    const leftToSolve = [[instructions.length - 1, target]];
+    while (leftToSolve.length > 0) {
+        const solving = leftToSolve.pop();
+        const [start, target] = solving;
+        let value = target;
+        let solvable = true;
+        for (let i = start; i >= 0; i -= 1) {
+            solvable = false;
+            const instruction = instructions[i];
+            const {
+                accMultiplier,
+                added,
+                condition,
+                bigger,
+                compareWith,
+            } = instruction;
+
+            if (condition) {
+                if (bigger) {
+                    if (value <= compareWith) {
+                        if (!branchedOut.has(i-1)) {
+                            branchedOut.add(i-1);
+                            leftToSolve.push([i - 1, value]);
+                        }
+                    }
+                } else {
+                    if (value >= compareWith) {
+                        if (!branchedOut.has(i-1)) {
+                            branchedOut.add(i-1);
+                            leftToSolve.push([i - 1, value]);
+                        }
+                    }
+                } 
+                let potentitalPreviousValue = accMultiplier * (value - added);
+                if (bigger && potentitalPreviousValue <= compareWith) {
+                    break;
+                }
+                if (bigger && value >= potentitalPreviousValue  && potentitalPreviousValue <= compareWith) {
+                    break;
+                }
+                if (!bigger && value <= potentitalPreviousValue  && potentitalPreviousValue >= compareWith) {
+                    break;
+                }
+                if (!bigger && potentitalPreviousValue >= compareWith) {
+                    break;
+                }
+            }
+        
+            value = (accMultiplier * (value - added));
+            
+            // console.log(Array.from(initialValueRanges));
+            // if (i - instructions.length < -16) {
+            //     throw Error("")
+            // }
+            solvable = true;
+        };
+        if (solvable) {
+            if (finalSolutions.size < 10000000) {
+
+                finalSolutions.add(value);
+            } 
+        }
+    
+        
+    }
+    return finalSolutions.size;
+};
 // console.log(runInstructions(2026, instructions)); // part 1
 // console.log(part2Naive(2026, instructions));
-const possibilities = part2Reverse(2026, instructions);
-console.log(possibilities);
+const possibilities = part2ReverseSingle(2026, instructions);
+// console.log(260,possibilities);
+// console.log(260,part2Reverse(2026, instructions));
 // part2Reverse(2026, [instructions[3]]); // reverse positive
 // part2Reverse(2026, [instructions[1]]); // reverse negative
 // part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
 // part2Reverse(2026, [instructions[3], instructions[1]]); // reverse negative and positive
 
- console.log("=====");
-console.log(part2Reverse(0, 
+//  console.log("=====");
+console.log(part2ReverseSingle(0, 
 [
-    // {
-    //     accMultiplier: 1,
-    //     added: 1,
-    //     condition: false,
-    //     bigger: true,
-    //     compareWith: 0,
-    // },
-    // {
-    //     accMultiplier: 1,
-    //     added: 1,
-    //     condition: false,
-    //     bigger: true,
-    //     compareWith: 0,
-    // },
-    // {
-    //     accMultiplier: 1,
-    //     added: 1,
-    //     condition: false,
-    //     bigger: true,
-    //     compareWith: 0,
-    // },
     {
         accMultiplier: 1,
-        added: 10,
+        added: 1,
+        condition: false,
+        bigger: true,
+        compareWith: 0,
+    },
+    {
+        accMultiplier: 1,
+        added: 1,
+        condition: false,
+        bigger: true,
+        compareWith: 0,
+    },
+    {
+        accMultiplier: 1,
+        added: 1,
+        condition: false,
+        bigger: true,
+        compareWith: 0,
+    },
+    {
+        accMultiplier: 1,
+        added: -10,
         condition: true,
         bigger: true,
-        compareWith: 10,
+        compareWith: 9,
     },
 ]
 ));
