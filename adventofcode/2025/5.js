@@ -1,5 +1,17 @@
 import input from "./5input.txt" with { type: "text" }; // --experimental-import-text
 
+// const input = `
+// 12-16
+// 0-5
+// 5-11
+// 5-10
+// 5-11
+// 4-12
+
+// -1
+// 1
+// 3`;
+
 let [ranges, ingredients] = input.split("\n\n");
 
 ranges = ranges.split("\n").filter(Boolean);
@@ -34,7 +46,7 @@ const compare2ranges = (start, end, existingStart, existingEnd) => {
     }
     if (start > existingEnd || end < existingStart) {
         // range is fully outside
-        return {newRange: [start, end], replace: true}; 
+        return {newRange: [start, end], replace: false}; 
     }
     
     // range extends existing range (merge)
@@ -51,6 +63,7 @@ const compare2ranges = (start, end, existingStart, existingEnd) => {
 const updateRanges = (start, end) => {
     let replacing = -1;
     let newRange;
+    let replace;
     exclusiveRanges.some(([existingStart, existingEnd], i) => {
         const result = compare2ranges(start, end, existingStart, existingEnd);
         ({newRange, replace} = result);
@@ -61,16 +74,30 @@ const updateRanges = (start, end) => {
             replacing = i;
             return true;
         }
+        return;
     });
     if (replacing !== -1) {
         exclusiveRanges[replacing] = newRange;
         updateRanges(start, end);
         //todo eliminitate duplicates inside exclusive ranges
+    } else if (newRange) {
+        exclusiveRanges.push(newRange);
     }
-}
-const exclusiveRanges = ranges.shift();
+};
+
+let exclusiveRanges = [ranges.shift()];
 ranges.forEach(([start, end]) => {
-    updateRanges(start, end);
+    let hasDuplicates = true;
+    while (hasDuplicates) {
+        updateRanges(start, end);
+        let asSet = new Set(exclusiveRanges.map(range => {
+            return range.map(String).join(",");
+        }));
+        exclusiveRanges = Array.from(asSet, s => {
+            return s.split(",").map(Number);
+        })
+        hasDuplicates = false;
+    }
 });
 
 let potentialFreshSize = 0;
@@ -79,3 +106,6 @@ exclusiveRanges.forEach(([start, end]) => {
 });
 
 console.log(potentialFreshSize);
+console.log(exclusiveRanges);
+// 2863640813550 too low
+// 378257688593295 too high
