@@ -41,9 +41,6 @@ console.log(freshTotal); // part 1
 // console.log(potentialFresh.size); // part 2
 
 const compare2ranges = (start, end, existingStart, existingEnd) => {
-    if (start >= existingStart && end <= existingEnd) {
-        return {}; // range is fully inside another range
-    }
     if (start > existingEnd || end < existingStart) {
         // range is fully outside
         return {newRange: [start, end], replace: false}; 
@@ -55,50 +52,37 @@ const compare2ranges = (start, end, existingStart, existingEnd) => {
         Math.max(end, existingEnd)
     ];
     return {newRange, replace: true}; 
-
-
-
 };
 
 const updateRanges = (start, end) => {
-    let replacing = -1;
-    let newRange;
-    let replace;
-    exclusiveRanges.some(([existingStart, existingEnd], i) => {
+    const newRanges = [];
+    for (let i = 0; i < exclusiveRanges.length; i+= 1) {
+        const existingRange = exclusiveRanges[i];
+        const [existingStart, existingEnd] = existingRange;
         const result = compare2ranges(start, end, existingStart, existingEnd);
-        ({newRange, replace} = result);
+        const { newRange} = result;
         if (newRange) {
             ([start, end] = newRange);
         }
-        if (replace) {
-            replacing = i;
-            return true;
-        }
-        return;
-    });
-    if (replacing !== -1) {
-        exclusiveRanges[replacing] = newRange;
-        updateRanges(start, end);
-        //todo eliminitate duplicates inside exclusive ranges
-    } else if (newRange) {
-        exclusiveRanges.push(newRange);
     }
+    for (let i = 0; i < exclusiveRanges.length; i+= 1) {
+        const existingRange = exclusiveRanges[i];
+        const [existingStart, existingEnd] = existingRange;
+        const result = compare2ranges(start, end, existingStart, existingEnd);
+        const { replace } = result;
+        if (!replace) {
+            newRanges.push(existingRange);
+        }
+
+    }
+    newRanges.push([start, end]);
+    exclusiveRanges = newRanges;
 };
 
 let exclusiveRanges = [ranges.shift()];
 ranges.forEach(([start, end]) => {
-    let hasDuplicates = true;
-    while (hasDuplicates) {
-        updateRanges(start, end);
-        let asSet = new Set(exclusiveRanges.map(range => {
-            return range.map(String).join(",");
-        }));
-        exclusiveRanges = Array.from(asSet, s => {
-            return s.split(",").map(Number);
-        })
-        hasDuplicates = false;
-    }
-});
+    updateRanges(start, end);
+});   
 
 let potentialFreshSize = 0;
 exclusiveRanges.forEach(([start, end]) => {
@@ -106,6 +90,8 @@ exclusiveRanges.forEach(([start, end]) => {
 });
 
 console.log(potentialFreshSize);
-console.log(exclusiveRanges);
+// console.log(exclusiveRanges);
 // 2863640813550 too low
 // 378257688593295 too high
+// 441892465115193 too high
+// 360341832208407
